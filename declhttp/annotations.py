@@ -3,6 +3,23 @@ from typing import Any, Callable
 
 from declhttp.constants import ParamType
 
+__all__ = (
+    "QueryOption",
+    "PathOption",
+    "CookieOption",
+    "BodyOption",
+    "FormOption",
+    "FileOption",
+    "HeaderOption",
+    "Query",
+    "Path",
+    "Cookie",
+    "Body",
+    "Form",
+    "File",
+    "Header",
+)
+
 
 @dataclass(slots=True)
 class AnnotationOption:
@@ -75,10 +92,53 @@ def Cookie(
 @dataclass(slots=True)
 class BodyOption(AnnotationOption):
     param_type: ParamType = ParamType.body
-    type_: type[Any] | None = None
     default: Any = None
     default_factory: Callable[[], Any] = lambda: None
     media_type: str = "application/json"
+
+
+def Body(
+    default: Any = None,
+    default_factory: Callable[[], Any] = lambda: None,
+    media_type: str = "application/json",
+) -> Any:
+    return BodyOption(
+        default=default,
+        default_factory=default_factory,
+        media_type=media_type,
+    )
+
+
+@dataclass(slots=True)
+class FormOption(BodyOption):
+    media_type: str = "application/x-www-form-urlencoded"
+
+
+def Form(
+    default: Any = None,
+    default_factory: Callable[[], Any] = lambda: None,
+) -> Any:
+    return FormOption(
+        default=default,
+        default_factory=default_factory,
+    )
+
+
+@dataclass(slots=True)
+class FileOption(BodyOption):
+    media_type: str = "multipart/form-data"
+    filename: str | None = None
+    content_type: str | None = None
+
+
+def File(
+    filename: str | None = None,
+    content_type: str | None = None,
+) -> Any:
+    return FileOption(
+        filename=filename,
+        content_type=content_type,
+    )
 
 
 @dataclass(slots=True)
@@ -87,3 +147,15 @@ class HeaderOption(AnnotationOption):
     alias: str | None = None
     default: Any = None
     default_factory: Callable[[], Any] = lambda: None
+
+
+def Header(
+    alias: str | None = None,
+    default: Any = None,
+    default_factory: Callable[[], Any] = lambda: None,
+) -> Any:
+    return HeaderOption(
+        alias=alias,
+        default=default,
+        default_factory=default_factory,
+    )

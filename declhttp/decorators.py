@@ -36,6 +36,16 @@ def _method_decorator(
         return func
     return decorator
 
+# def _method_decorator(method, path, ...):
+#     def decorator(func):
+#         resolved = resolve_parameters(func, FunctionOption(method, path, ...))
+#         @functools.wraps(func)
+#         async def proxy(client_self, *args, **kwargs):
+#             request = build_request(client_self, resolved, *args, **kwargs)
+#             return await execute_and_parse(client_self, resolved, request)
+#         proxy.__dh_resolved = resolved  # 保留元信息方便内省
+#         return proxy
+#     return decorator
 
 def get(path: str, *args, **kwargs) -> Callable[..., Any]:
     return _method_decorator(HTTPMethod.GET.value, path, *args, **kwargs)
